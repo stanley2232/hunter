@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hunter Emir">
+<meta name="theme-color" content="#06080f">
+<title>Hunter Emir — Daily System</title>
+<link rel="apple-touch-icon" id="apple-icon" sizes="180x180">
+<link rel="icon" id="fav-icon" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#06080f;--panel:#0d1220;--border:#1e2d4a;--border2:#253550;
+  --accent:#4a9eff;--accent2:#7c5cfc;--gold:#f0c040;--red:#ff4466;
+  --green:#40e0a0;--cyan:#00e5ff;--text:#c8d8f0;--muted:#5a7090;
+}
+html,body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.03) 2px,rgba(0,0,0,0.03) 4px);pointer-events:none;z-index:9999;}
+.ambient{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 70% 40% at 50% -10%,rgba(74,158,255,.09) 0%,transparent 70%),radial-gradient(ellipse 50% 30% at 90% 110%,rgba(124,92,252,.07) 0%,transparent 60%);}
+header{position:sticky;top:0;z-index:50;background:rgba(6,8,15,.97);border-bottom:1px solid var(--border);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:env(safe-area-inset-top,0) 0 0;}
+.header-inner{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;}
+.rank-badge{width:44px;height:44px;border:2px solid var(--gold);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:var(--gold);background:rgba(240,192,64,.08);font-family:'Share Tech Mono',monospace;text-shadow:0 0 12px rgba(240,192,64,.6);flex-shrink:0;transition:all .4s;}
+.hunter-info{margin-left:10px;flex:1;}
+.hunter-name{font-size:18px;font-weight:700;color:#fff;letter-spacing:1px;}
+.hunter-sub{font-size:11px;color:var(--accent);letter-spacing:2px;text-transform:uppercase;}
+.exp-col{text-align:right;min-width:130px;}
+.exp-lbl{font-size:10px;color:var(--muted);letter-spacing:2px;margin-bottom:3px;}
+.exp-track{height:5px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden;}
+.exp-fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:3px;transition:width .7s cubic-bezier(.4,0,.2,1);}
+.exp-val{font-size:10px;color:var(--accent);font-family:'Share Tech Mono',monospace;margin-top:3px;}
+.date-bar{background:rgba(0,0,0,.3);border-bottom:1px solid rgba(30,45,74,.5);padding:7px 16px;display:flex;align-items:center;justify-content:space-between;}
+.date-txt{font-size:11px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;}
+.reset-btn{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;background:none;border:1px solid var(--border);border-radius:4px;padding:3px 8px;cursor:pointer;transition:all .2s;font-family:'Rajdhani',sans-serif;}
+.reset-btn:active{color:var(--red);border-color:rgba(255,68,102,.4);}
+.tabs{display:flex;background:rgba(0,0,0,.2);border-bottom:1px solid var(--border);position:sticky;top:88px;z-index:40;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);}
+.tab{flex:1;padding:12px 4px;font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;text-align:center;transition:all .2s;user-select:none;}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+main{padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 70px);position:relative;z-index:1;}
+.sys-notice{background:rgba(74,158,255,.06);border:1px solid rgba(74,158,255,.2);border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:13px;color:var(--accent);letter-spacing:.5px;display:flex;align-items:center;gap:8px;}
+.sys-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0;animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.time-section{margin-bottom:20px;}
+.time-hdr{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.time-icon{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.time-icon.morning{background:rgba(240,192,64,.12);}
+.time-icon.noon{background:rgba(74,158,255,.12);}
+.time-icon.evening{background:rgba(124,92,252,.12);}
+.time-label{font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase;}
+.time-label.morning{color:var(--gold);}
+.time-label.noon{color:var(--accent);}
+.time-label.evening{color:var(--accent2);}
+.time-prog{flex:1;height:3px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;}
+.time-prog-fill{height:100%;border-radius:2px;transition:width .5s;}
+.morning-fill{background:var(--gold);}
+.noon-fill{background:var(--accent);}
+.evening-fill{background:var(--accent2);}
+.time-count{font-size:10px;font-family:'Share Tech Mono',monospace;color:var(--muted);}
+.quest{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:13px 14px;display:flex;align-items:center;gap:12px;margin-bottom:8px;cursor:pointer;position:relative;overflow:hidden;transition:border-color .2s,background .2s;-webkit-user-select:none;user-select:none;}
+.quest::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--border2);transition:background .3s;}
+.quest.done{opacity:.55;}
+.quest.done::before{background:var(--green);}
+.quest.water-quest::before{background:rgba(0,229,255,.3);}
+.quest.water-quest.done::before{background:var(--cyan);}
+.quest.face-quest::before{background:rgba(255,180,220,.3);}
+.quest.face-quest.done::before{background:#ff80c0;}
+.quest:active:not(.done){background:rgba(74,158,255,.05);}
+.qcheck{width:24px;height:24px;border:1.5px solid var(--muted);border-radius:5px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;color:var(--green);transition:all .25s;}
+.quest.done .qcheck{border-color:var(--green);background:rgba(64,224,160,.12);}
+.quest.water-quest .qcheck{border-color:rgba(0,229,255,.4);}
+.quest.water-quest.done .qcheck{border-color:var(--cyan);background:rgba(0,229,255,.1);}
+.quest.face-quest .qcheck{border-color:rgba(255,128,192,.4);}
+.quest.face-quest.done .qcheck{border-color:#ff80c0;background:rgba(255,128,192,.1);}
+.qinfo{flex:1;min-width:0;}
+.qname{font-size:15px;font-weight:600;color:#fff;line-height:1.2;}
+.quest.done .qname{text-decoration:line-through;color:var(--muted);}
+.qdetail{font-size:12px;color:var(--muted);margin-top:2px;}
+.qxp{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--accent);background:rgba(74,158,255,.1);padding:3px 7px;border-radius:4px;flex-shrink:0;white-space:nowrap;}
+.quest.done .qxp{color:var(--green);background:rgba(64,224,160,.08);}
+.quest.water-quest .qxp{color:var(--cyan);background:rgba(0,229,255,.08);}
+.quest.face-quest .qxp{color:#ff80c0;background:rgba(255,128,192,.08);}
+.meal-section{margin-bottom:20px;}
+.meal-hdr{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.meal-hdr::after{content:'';flex:1;height:1px;background:var(--border);}
+.meal-cal-tot{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--gold);}
+.meal-card{background:var(--panel);border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+.meal-row{padding:12px 14px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(30,45,74,.4);cursor:pointer;transition:background .15s;}
+.meal-row:last-child{border-bottom:none;}
+.meal-row:active{background:rgba(74,158,255,.04);}
+.meal-icon{width:34px;height:34px;border-radius:6px;background:rgba(74,158,255,.08);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.meal-info{flex:1;min-width:0;}
+.meal-name{font-size:14px;font-weight:600;color:#fff;}
+.meal-row.eaten .meal-name{color:var(--muted);text-decoration:line-through;}
+.meal-sub{font-size:12px;color:var(--muted);}
+.meal-kcal{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--gold);flex-shrink:0;}
+.meal-chk{font-size:14px;color:var(--green);opacity:0;transition:opacity .2s;margin-left:4px;}
+.meal-row.eaten .meal-chk{opacity:1;}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.stat-card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:14px;}
+.stat-lbl{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+.stat-val{font-size:28px;font-weight:700;font-family:'Share Tech Mono',monospace;}
+.stat-val.blue{color:var(--accent);}
+.stat-val.gold{color:var(--gold);}
+.stat-val.green{color:var(--green);}
+.stat-val.purple{color:var(--accent2);}
+.stat-val.cyan{color:var(--cyan);}
+.week-card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:16px;}
+.week-title{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:14px;}
+.rank-road{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:16px;}
+.rank-road-title{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:14px;}
+.rank-road-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.rr-badge{width:28px;height:28px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;font-family:'Share Tech Mono',monospace;flex-shrink:0;}
+.rr-info{flex:1;}
+.rr-name{font-size:12px;font-weight:600;color:var(--text);}
+.rr-time{font-size:11px;color:var(--muted);}
+.rr-xp{font-size:10px;font-family:'Share Tech Mono',monospace;color:var(--muted);}
+.rr-check{font-size:14px;color:var(--green);}
+.notif-banner{background:rgba(240,192,64,.07);border:1px solid rgba(240,192,64,.25);border-radius:8px;padding:12px 14px;margin-bottom:14px;display:flex;align-items:center;gap:10px;}
+.nb-icon{font-size:18px;flex-shrink:0;}
+.nb-text{flex:1;font-size:13px;color:var(--gold);letter-spacing:.5px;}
+.notif-btn{background:rgba(240,192,64,.15);border:1px solid rgba(240,192,64,.35);border-radius:6px;padding:6px 12px;color:var(--gold);font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;cursor:pointer;white-space:nowrap;transition:all .2s;}
+.notif-btn:active{background:rgba(240,192,64,.25);}
+.notif-active{background:rgba(64,224,160,.06);border:1px solid rgba(64,224,160,.2);border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:12px;color:var(--green);letter-spacing:.5px;display:flex;align-items:center;gap:8px;}
+.streak-bar{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:14px;}
+.streak-num{font-size:36px;font-weight:700;font-family:'Share Tech Mono',monospace;color:var(--gold);line-height:1;}
+.streak-info{flex:1;}
+.streak-lbl{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:2px;}
+.streak-sub{font-size:12px;color:var(--text);}
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(6,8,15,.95);border-top:1px solid var(--border);padding:8px 16px calc(env(safe-area-inset-bottom,0px) + 8px);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:50;text-align:center;}
+.install-hint{font-size:11px;color:var(--muted);letter-spacing:1px;}
+.install-hint span{color:var(--accent);}
+#lvlup{display:none;position:fixed;inset:0;z-index:1000;align-items:center;justify-content:center;background:rgba(0,0,0,.75);flex-direction:column;gap:8px;}
+#lvlup.show{display:flex;animation:lvlfade 3s forwards;}
+@keyframes lvlfade{0%{opacity:0}15%{opacity:1}75%{opacity:1}100%{opacity:0}}
+.lvlup-main{font-size:52px;font-weight:700;color:var(--gold);letter-spacing:6px;text-transform:uppercase;font-family:'Share Tech Mono',monospace;text-shadow:0 0 30px rgba(240,192,64,.9),0 0 60px rgba(240,192,64,.4);animation:lvlscale 3s forwards;}
+@keyframes lvlscale{0%{transform:scale(.6)}15%{transform:scale(1.05)}25%{transform:scale(1)}100%{transform:scale(1)}}
+.lvlup-sub{font-size:16px;color:#fff;letter-spacing:4px;text-transform:uppercase;}
+.lvlup-xp{font-size:13px;color:var(--muted);letter-spacing:2px;margin-top:6px;font-family:'Share Tech Mono',monospace;}
+.penalty{background:rgba(255,68,102,.06);border:1px solid rgba(255,68,102,.2);border-radius:8px;padding:11px 14px;margin-top:14px;font-size:13px;color:var(--red);letter-spacing:.5px;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+</style>
+</head>
+<body>
+<div class="ambient"></div>
+<header>
+  <div class="header-inner">
+    <div class="rank-badge" id="rank-badge">E</div>
+    <div class="hunter-info">
+      <div class="hunter-name">HUNTER EMIR</div>
+      <div class="hunter-sub" id="hunter-sub">Daily System Active</div>
+    </div>
+    <div class="exp-col">
+      <div class="exp-lbl">LVL <span id="lvl-num">1</span> EXP</div>
+      <div class="exp-track"><div class="exp-fill" id="exp-fill" style="width:0%"></div></div>
+      <div class="exp-val" id="exp-val">0 / 140 XP</div>
+    </div>
+  </div>
+  <div class="date-bar">
+    <div class="date-txt" id="date-txt"></div>
+    <button class="reset-btn" id="reset-btn">↺ NEW DAY</button>
+  </div>
+</header>
+<div class="tabs">
+  <div class="tab active" data-tab="quests">⚔ QUESTS</div>
+  <div class="tab" data-tab="meals">🍖 MEALS</div>
+  <div class="tab" data-tab="stats">📊 STATUS</div>
+</div>
+<main id="mc"></main>
+<div class="bottom-bar">
+  <div class="install-hint" id="install-hint">Safari → <span>Share ↑</span> → Add to Home Screen</div>
+</div>
+<div id="lvlup">
+  <div class="lvlup-main" id="lvlup-main">LEVEL UP!</div>
+  <div class="lvlup-sub" id="lvlup-sub"></div>
+  <div class="lvlup-xp" id="lvlup-xp"></div>
+</div>
+<script>
+const RANK_DATA=[
+  {rank:'E',label:'E-Rank Awakened',color:'#5a7090',minXp:0,target:'First 2 weeks — form the habit'},
+  {rank:'D',label:'D-Rank Hunter',color:'#40c070',minXp:2000,target:'1 month consistent — body awakening'},
+  {rank:'C',label:'C-Rank Hunter',color:'#4a9eff',minXp:6500,target:'3 months — visible transformation'},
+  {rank:'B',label:'B-Rank Hunter',color:'#c08040',minXp:19000,target:'6 months — mid physique achieved'},
+  {rank:'A',label:'A-Rank Hunter',color:'#c060ff',minXp:44000,target:'9 months — elite conditioning'},
+  {rank:'S',label:'S-Rank Hunter',color:'#f0c040',minXp:95000,target:'1 year — legend unlocked'},
+];
+
+function getRankData(totalXp){
+  for(let i=RANK_DATA.length-1;i>=0;i--){if(totalXp>=RANK_DATA[i].minXp)return RANK_DATA[i];}
+  return RANK_DATA[0];
+}
+function getNextRankData(totalXp){
+  for(let i=0;i<RANK_DATA.length;i++){if(totalXp<RANK_DATA[i].minXp)return RANK_DATA[i];}
+  return null;
+}
+function getLevelInRank(totalXp){
+  const cur=getRankData(totalXp);
+  const next=getNextRankData(totalXp);
+  if(!next)return{lvl:99,pct:100,cur:totalXp,needed:0};
+  const inRank=totalXp-cur.minXp;
+  const span=next.minXp-cur.minXp;
+  const lvlSize=Math.floor(span/10);
+  const lvl=Math.min(9,Math.floor(inRank/lvlSize));
+  const pct=Math.min(100,Math.round(((inRank-(lvl*lvlSize))/lvlSize)*100));
+  return{lvl:lvl+1,pct,cur:inRank-(lvl*lvlSize),needed:lvlSize};
+}
+
+const DEFAULTS={
+  totalXp:0,notifGranted:false,lastDate:'',streak:0,lastCompletedDate:'',
+  quests:[
+    {id:1,name:'Wake Up On Time',time:'morning',xp:20,detail:'Out of bed by 7:00 AM',done:false},
+    {id:2,name:'Cold Shower',time:'morning',xp:15,detail:'30 seconds cold at the end — builds mental toughness',done:false},
+    {id:3,name:'Face Care Routine',time:'morning',xp:10,detail:'Cleanser -> Toner -> Moisturiser -> SPF. Every morning, no skipping.',done:false,isFace:true},
+    {id:18,name:'Face Exercises',time:'morning',xp:10,detail:'Jaw, cheekbone, neck — full facial muscle routine',done:false},
+    {id:4,name:'Meditation',time:'morning',xp:15,detail:'5 minutes focused breathing',done:false},
+    {id:5,name:'20 Push-Ups',time:'morning',xp:15,detail:'Full range of motion — no ego reps',done:false},
+    {id:6,name:'No Screen First 30 Min',time:'morning',xp:10,detail:'Sun, not phone. Set the tone for the day',done:false},
+    {id:7,name:'Drink 1L Water',time:'morning',xp:8,detail:'First litre by late morning — start hydrated',done:false,isWater:true},
+    {id:8,name:'Eat Home-Cooked Meal',time:'noon',xp:15,detail:'No junk — cook it yourself',done:false},
+    {id:9,name:'10-Min Walk Outside',time:'noon',xp:10,detail:'Active recovery + sunlight + mental reset',done:false},
+    {id:10,name:'Drink 1L Water',time:'noon',xp:8,detail:'Second litre by afternoon — keep it going',done:false,isWater:true},
+    {id:11,name:'Workout / Cardio',time:'evening',xp:25,detail:'Push your limits, Hunter. Every rep counts.',done:false},
+    {id:12,name:'Eat Protein Meal',time:'evening',xp:15,detail:'Home-cooked + tuna or 200g chicken',done:false},
+    {id:13,name:'Neck & Stretching',time:'evening',xp:10,detail:'Neck exercises + full body stretch post-workout',done:false},
+    {id:19,name:'Evening Face Care',time:'evening',xp:8,detail:'Cleanser -> Toner -> Serum -> Night Moisturiser. Repair overnight.',done:false,isFace:true},
+    {id:14,name:"Prep Tomorrow's Oatmeal",time:'evening',xp:10,detail:'Set it up tonight — win tomorrow morning',done:false},
+    {id:15,name:'Read 15 Minutes',time:'evening',xp:15,detail:'No phone — real book, real growth',done:false},
+    {id:16,name:'Drink 1L Water',time:'evening',xp:8,detail:'Final litre — 3L total today. Hydration is recovery.',done:false,isWater:true},
+    {id:17,name:'Sleep by 11 PM',time:'evening',xp:10,detail:'Recovery is part of the grind. Protect your sleep.',done:false},
+  ],
+  meals:[
+    {id:1,name:'Oatmeal',time:'Morning',cal:320,icon:'🥣',eaten:false,detail:'Morning fuel — never skip this'},
+    {id:2,name:'Home-Cooked Meal',time:'Midday',cal:650,icon:'🍳',eaten:false,detail:'Whatever you prepared — real food'},
+    {id:3,name:'Home-Cooked + Tuna / 200g Chicken',time:'Evening',cal:680,icon:'🍗',eaten:false,detail:'High protein recovery meal'},
+    {id:4,name:'Water — 3L Total',time:'Hydration',cal:0,icon:'💧',eaten:false,detail:'1L morning · 1L noon · 1L evening — track via quests'},
+  ],
+  weekData:[0,0,0,0,0,0,0]
+};
+
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();}
+function todayIdx(){const d=new Date().getDay();return d===0?6:d-1;}
+function yesterdayStr(){const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();}
+
+let S=(function(){
+  try{
+    const raw=localStorage.getItem('sl_emir_v5');
+    if(raw){
+      const p=JSON.parse(raw);
+      const today=todayStr();
+      if(p.lastDate!==today){
+        if(p.lastDate===yesterdayStr()){
+          const done=p.quests.filter(q=>q.done).length;
+          const tot=p.quests.length;
+          if(done/tot>=0.8)p.streak=(p.streak||0)+1;
+          else p.streak=0;
+        } else if(p.lastDate&&p.lastDate!==today){
+          p.streak=0;
+        }
+        p.weekData[todayIdx()]=p.quests.length>0?Math.round((p.quests.filter(q=>q.done).length/p.quests.length)*100):0;
+        p.quests=p.quests.map(q=>({...q,done:false}));
+        p.meals=p.meals.map(m=>({...m,eaten:false}));
+        p.lastDate=today;
+      }
+      const existingIds=p.quests.map(q=>q.id);
+      DEFAULTS.quests.forEach(dq=>{if(!existingIds.includes(dq.id))p.quests.push({...dq});});
+      const existingMealIds=p.meals.map(m=>m.id);
+      DEFAULTS.meals.forEach(dm=>{if(!existingMealIds.includes(dm.id))p.meals.push({...dm});});
+      return {...DEFAULTS,...p,weekData:p.weekData||DEFAULTS.weekData};
+    }
+  }catch(e){}
+  return {...DEFAULTS,lastDate:todayStr()};
+})();
+
+function save(){try{localStorage.setItem('sl_emir_v5',JSON.stringify(S));}catch(e){}}
+
+function addXp(n){
+  const oldRank=getRankData(S.totalXp).rank;
+  S.totalXp+=n;
+  const newRd=getRankData(S.totalXp);
+  const rankUp=newRd.rank!==oldRank;
+  if(rankUp){
+    document.getElementById('lvlup-main').textContent='RANK UP!';
+    document.getElementById('lvlup-sub').textContent='RANK '+oldRank+' -> RANK '+newRd.rank;
+    document.getElementById('lvlup-xp').textContent=newRd.label.toUpperCase();
+  } else {
+    const li=getLevelInRank(S.totalXp);
+    const prev=getLevelInRank(S.totalXp-n);
+    if(li.lvl!==prev.lvl){
+      document.getElementById('lvlup-main').textContent='LEVEL UP!';
+      document.getElementById('lvlup-sub').textContent=newRd.rank+'-RANK  LVL '+li.lvl;
+      document.getElementById('lvlup-xp').textContent='TOTAL XP: '+S.totalXp.toLocaleString();
+    } else {
+      updateHeader();return;
+    }
+  }
+  const el=document.getElementById('lvlup');
+  el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3000);
+  refreshIcon();
+  updateHeader();
+}
+function subXp(n){S.totalXp=Math.max(0,S.totalXp-n);updateHeader();}
+
+function updateHeader(){
+  const rd=getRankData(S.totalXp);
+  const li=getLevelInRank(S.totalXp);
+  document.getElementById('exp-fill').style.width=li.pct+'%';
+  document.getElementById('exp-val').textContent=li.cur.toLocaleString()+' / '+li.needed.toLocaleString()+' XP';
+  document.getElementById('lvl-num').textContent=li.lvl;
+  const b=document.getElementById('rank-badge');
+  b.textContent=rd.rank;b.style.color=rd.color;b.style.borderColor=rd.color;
+  b.style.background=rd.color+'18';b.style.textShadow='0 0 12px '+rd.color+'80';
+  const done=S.quests.filter(q=>q.done).length,tot=S.quests.length;
+  document.getElementById('hunter-sub').textContent=
+    done===tot&&tot>0?'ALL QUESTS COMPLETE':done+'/'+tot+' QUESTS DONE';
+}
+
+function drawIcon(rankColor){
+  try{
+    const c=document.createElement('canvas');c.width=180;c.height=180;
+    const x=c.getContext('2d');
+    x.fillStyle='#06080f';x.fillRect(0,0,180,180);
+    x.strokeStyle=rankColor;x.lineWidth=5;
+    x.beginPath();
+    x.moveTo(90,12);x.lineTo(162,40);x.lineTo(162,100);
+    x.quadraticCurveTo(162,150,90,170);
+    x.quadraticCurveTo(18,150,18,100);
+    x.lineTo(18,40);x.closePath();x.stroke();
+    x.fillStyle=rankColor+'12';x.fill();
+    x.strokeStyle=rankColor+'50';x.lineWidth=1.5;
+    x.beginPath();
+    x.moveTo(90,24);x.lineTo(150,46);x.lineTo(150,98);
+    x.quadraticCurveTo(150,140,90,158);
+    x.quadraticCurveTo(30,140,30,98);
+    x.lineTo(30,46);x.closePath();x.stroke();
+    x.strokeStyle=rankColor;x.lineWidth=3;x.lineCap='round';
+    x.beginPath();x.moveTo(90,38);x.lineTo(90,135);x.stroke();
+    x.lineWidth=3;
+    x.beginPath();x.moveTo(68,80);x.lineTo(112,80);x.stroke();
+    x.fillStyle=rankColor;
+    x.beginPath();x.moveTo(90,130);x.lineTo(95,120);x.lineTo(90,110);x.lineTo(85,120);x.closePath();x.fill();
+    x.fillStyle=rankColor;x.font='bold 22px monospace';
+    x.textAlign='center';x.textBaseline='middle';
+    x.shadowColor=rankColor;x.shadowBlur=8;
+    x.fillText(getRankData(S.totalXp).rank,90,58);
+    x.shadowBlur=0;
+    const u=c.toDataURL();
+    document.getElementById('apple-icon').href=u;
+    document.getElementById('fav-icon').href=u;
+  }catch(e){}
+}
+function refreshIcon(){drawIcon(getRankData(S.totalXp).color);}
+
+function updateDate(){
+  const d=new Date();
+  const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('date-txt').textContent=
+    days[d.getDay()].toUpperCase()+', '+d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear();
+}
+
+let activeTab='quests';
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');activeTab=t.dataset.tab;render();
+  });
+});
+
+function render(){
+  if(activeTab==='quests')renderQuests();
+  else if(activeTab==='meals')renderMeals();
+  else renderStats();
+}
+
+function el(tag,cls){const e=document.createElement(tag);if(cls)e.className=cls;return e;}
+
+function renderQuests(){
+  const mc=document.getElementById('mc');mc.innerHTML='';
+  if(!S.notifGranted&&'Notification' in window&&Notification.permission!=='granted'){
+    const nb=el('div','notif-banner');
+    nb.innerHTML='<div class="nb-icon">🔔</div><div class="nb-text">Enable reminders every 90 min (6:45 AM - midnight)</div><button class="notif-btn" id="enb">ENABLE</button>';
+    mc.appendChild(nb);
+    document.getElementById('enb').addEventListener('click',reqNotif);
+  } else if(S.notifGranted){
+    const na=el('div','notif-active');
+    na.innerHTML='<div style="width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 2s infinite;flex-shrink:0;"></div><span>Reminders active every 90 min · 6:45 AM to midnight</span>';
+    mc.appendChild(na);
+  }
+  const done=S.quests.filter(q=>q.done).length,tot=S.quests.length;
+  const sn=el('div','sys-notice');
+  sn.innerHTML='<div class="sys-dot"></div><span>'+
+    (tot===0?'No active quests.':done===tot?'SYSTEM: All '+tot+' quests complete. Exceptional, Emir.':
+    'SYSTEM: '+done+'/'+tot+' quests complete. Keep pushing, Hunter.')+'</span>';
+  mc.appendChild(sn);
+  [{key:'morning',label:'Morning',icon:'☀️',cls:'morning'},
+   {key:'noon',label:'Noon',icon:'🌤',cls:'noon'},
+   {key:'evening',label:'Evening',icon:'🌙',cls:'evening'}].forEach(sec=>{
+    const qs=S.quests.filter(q=>q.time===sec.key);
+    if(!qs.length)return;
+    const sd=qs.filter(q=>q.done).length;
+    const pct=Math.round((sd/qs.length)*100);
+    const wrap=el('div','time-section');
+    const hdr=el('div','time-hdr');
+    hdr.innerHTML='<div class="time-icon '+sec.cls+'">'+sec.icon+'</div>'+
+      '<div class="time-label '+sec.cls+'">'+sec.label+'</div>'+
+      '<div class="time-prog"><div class="time-prog-fill '+sec.cls+'-fill" style="width:'+pct+'%"></div></div>'+
+      '<div class="time-count">'+sd+'/'+qs.length+'</div>';
+    wrap.appendChild(hdr);
+    qs.forEach(q=>{
+      const isW=q.isWater,isF=q.isFace;
+      const card=el('div','quest'+(q.done?' done':'')+(isW?' water-quest':'')+(isF?' face-quest':''));
+      card.innerHTML='<div class="qcheck">'+(q.done?'✓':isW?'<span style="font-size:11px">💧</span>':isF?'<span style="font-size:11px">✨</span>':'')+'</div>'+
+        '<div class="qinfo"><div class="qname">'+q.name+'</div>'+
+        (q.detail?'<div class="qdetail">'+q.detail+'</div>':'')+'</div>'+
+        '<div class="qxp">+'+q.xp+' XP</div>';
+      card.addEventListener('click',()=>{
+        if(!q.done){q.done=true;addXp(q.xp);}else{q.done=false;subXp(q.xp);}
+        save();render();
+      });
+      wrap.appendChild(card);
+    });
+    mc.appendChild(wrap);
+  });
+  if(tot>0&&done/tot<0.5){
+    const pen=el('div','penalty');
+    pen.textContent='WARNING: Incomplete quests detected. A hunter who quits is no hunter at all.';
+    mc.appendChild(pen);
+  }
+}
+
+function renderMeals(){
+  const mc=document.getElementById('mc');mc.innerHTML='';
+  const sn=el('div','sys-notice');
+  sn.innerHTML='<div class="sys-dot"></div><span>SYSTEM: Fuel your body like the S-Rank hunter you are becoming.</span>';
+  mc.appendChild(sn);
+  const groups={};
+  S.meals.forEach(m=>{if(!groups[m.time])groups[m.time]=[];groups[m.time].push(m);});
+  ['Morning','Midday','Evening','Hydration','Snack'].forEach(time=>{
+    if(!groups[time])return;
+    const tot=groups[time].reduce((s,m)=>s+Number(m.cal||0),0);
+    const sec=el('div','meal-section');
+    sec.innerHTML='<div class="meal-hdr">'+time+(tot>0?' <span class="meal-cal-tot">'+tot+' kcal</span>':'')+'</div>';
+    const card=el('div','meal-card');
+    groups[time].forEach(m=>{
+      const row=el('div','meal-row'+(m.eaten?' eaten':''));
+      row.innerHTML='<div class="meal-icon">'+m.icon+'</div>'+
+        '<div class="meal-info"><div class="meal-name">'+m.name+'</div>'+
+        '<div class="meal-sub">'+(m.detail||'')+'</div></div>'+
+        (m.cal>0?'<div class="meal-kcal">'+m.cal+' kcal</div>':'<div class="meal-kcal" style="color:var(--cyan)">💧</div>')+
+        '<div class="meal-chk">✓</div>';
+      row.addEventListener('click',()=>{m.eaten=!m.eaten;save();renderMeals();});
+      card.appendChild(row);
+    });
+    sec.appendChild(card);mc.appendChild(sec);
+  });
+  const kcal=S.meals.filter(m=>m.eaten&&m.cal>0).reduce((s,m)=>s+Number(m.cal||0),0);
+  const tot_card=el('div','sys-notice');
+  tot_card.style.marginTop='8px';
+  tot_card.innerHTML='<div class="sys-dot"></div><span>Total calories logged today: <strong style="color:var(--gold)">'+kcal+' kcal</strong></span>';
+  mc.appendChild(tot_card);
+}
+
+function renderStats(){
+  const mc=document.getElementById('mc');mc.innerHTML='';
+  const done=S.quests.filter(q=>q.done).length,tot=S.quests.length;
+  const waterDone=S.quests.filter(q=>q.isWater&&q.done).length;
+  const rd=getRankData(S.totalXp);
+  const li=getLevelInRank(S.totalXp);
+  const streak=el('div','streak-bar');
+  streak.innerHTML='<div class="streak-num">'+S.streak+'</div>'+
+    '<div class="streak-info"><div class="streak-lbl">Day Streak 🔥</div>'+
+    '<div class="streak-sub">'+(S.streak>=7?'Week warrior!':S.streak>=3?'Keep it going!':S.streak===0?'Start your streak today':'Building momentum...')+'</div></div>'+
+    '<div style="text-align:right"><div style="font-size:10px;color:var(--muted);letter-spacing:1px;">TOTAL XP</div>'+
+    '<div style="font-family:\'Share Tech Mono\',monospace;font-size:18px;color:var(--gold);">'+S.totalXp.toLocaleString()+'</div></div>';
+  mc.appendChild(streak);
+  const grid=el('div','stats-grid');
+  grid.innerHTML=
+    '<div class="stat-card"><div class="stat-lbl">Quest Progress</div><div class="stat-val blue">'+done+'<span style="font-size:16px;color:var(--muted)">/'+(tot||0)+'</span></div></div>'+
+    '<div class="stat-card"><div class="stat-lbl">Current Rank</div><div class="stat-val" style="color:'+rd.color+'">'+rd.rank+'<span style="font-size:14px;color:var(--muted);"> LVL '+li.lvl+'</span></div></div>'+
+    '<div class="stat-card"><div class="stat-lbl">Water Today</div><div class="stat-val cyan">'+waterDone+'L<span style="font-size:14px;color:var(--muted)"> /3L</span></div></div>'+
+    '<div class="stat-card"><div class="stat-lbl">Day Streak</div><div class="stat-val gold">'+S.streak+'<span style="font-size:16px;color:var(--muted);"> days</span></div></div>';
+  mc.appendChild(grid);
+  const today=todayIdx();
+  S.weekData[today]=tot>0?Math.round((done/tot)*100):S.weekData[today];
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const wc=el('div','week-card');
+  wc.innerHTML='<div class="week-title">Weekly Quest Completion</div>';
+  days.forEach((d,i)=>{
+    const pct=S.weekData[i]||0,isT=i===today;
+    const row=document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;gap:10px;margin-bottom:9px;';
+    row.innerHTML='<div style="width:28px;font-size:11px;color:'+(isT?'var(--accent)':'var(--muted)')+';letter-spacing:1px;">'+d+'</div>'+
+      '<div style="flex:1;height:7px;background:rgba(255,255,255,.05);border-radius:4px;overflow:hidden;">'+
+      '<div style="height:100%;width:'+pct+'%;background:'+(isT?'var(--accent)':'rgba(74,158,255,.3)')+';border-radius:4px;transition:width .5s;"></div></div>'+
+      '<div style="width:32px;text-align:right;font-size:10px;font-family:\'Share Tech Mono\',monospace;color:'+(isT?'var(--accent)':'var(--muted)')+';">'+pct+'%</div>';
+    wc.appendChild(row);
+  });
+  mc.appendChild(wc);
+  const rr=el('div','rank-road');
+  rr.innerHTML='<div class="rank-road-title">Rank Progression — Your 1-Year Journey</div>';
+  RANK_DATA.forEach(r=>{
+    const reached=S.totalXp>=r.minXp;
+    const isCurrentRank=getRankData(S.totalXp).rank===r.rank;
+    const row=el('div','rank-road-row');
+    const pctToThis=r.minXp>0?Math.min(100,Math.round((S.totalXp/r.minXp)*100)):100;
+    row.innerHTML=
+      '<div class="rr-badge" style="background:'+r.color+'18;border:1px solid '+r.color+(isCurrentRank?';box-shadow:0 0 8px '+r.color+'60':'')+';color:'+r.color+';">'+r.rank+'</div>'+
+      '<div class="rr-info">'+
+        '<div class="rr-name" style="color:'+(reached?r.color:'var(--muted)')+'">'+r.label+'</div>'+
+        '<div class="rr-time">'+r.target+'</div>'+
+        (r.minXp>0&&!reached?'<div class="rr-xp">'+S.totalXp.toLocaleString()+' / '+r.minXp.toLocaleString()+' XP ('+pctToThis+'%)</div>':'')+'</div>'+
+      (reached?'<div class="rr-check">✓</div>':isCurrentRank?'<div style="font-size:11px;color:'+r.color+';">CURRENT</div>':'');
+    rr.appendChild(row);
+  });
+  mc.appendChild(rr);
+}
+
+document.getElementById('reset-btn').addEventListener('click',()=>{
+  if(!confirm('Start a new day? This resets all quests and meals for today.'))return;
+  const done=S.quests.filter(q=>q.done).length;
+  const tot=S.quests.length;
+  if(done/tot>=0.8)S.streak=(S.streak||0)+1;
+  S.weekData[todayIdx()]=tot>0?Math.round((done/tot)*100):0;
+  S.quests=S.quests.map(q=>({...q,done:false}));
+  S.meals=S.meals.map(m=>({...m,eaten:false}));
+  S.lastDate=todayStr();
+  save();updateHeader();render();
+});
+
+// ── NOTIFICATIONS: every 90 min from 6:45 AM to midnight ──
+// Times: 06:45, 08:15, 09:45, 11:15, 12:45, 14:15, 15:45, 17:15, 18:45, 20:15, 21:45, 23:15, 00:00
+const NOTIF_TIMES=[
+  {h:6,m:45},{h:8,m:15},{h:9,m:45},{h:11,m:15},
+  {h:12,m:45},{h:14,m:15},{h:15,m:45},{h:17,m:15},
+  {h:18,m:45},{h:20,m:15},{h:21,m:45},{h:23,m:15},
+  {h:0,m:0}
+];
+
+const MSGS=[
+  {t:'Quest Reminder',b:'Hunter Emir — check your quests. Do not fall behind!'},
+  {t:'💧 Water Check',b:'Have you had your water today, Emir? Hydration is power.'},
+  {t:'System Alert',b:'Quests are waiting. No days off for a hunter.'},
+  {t:'Rise & Grind',b:'Emir — your daily system is waiting. Gates will not clear themselves.'},
+  {t:'Fuel Up',b:'Oatmeal + water + face routine — stay on the stack, Hunter Emir.'},
+  {t:'Daily System',b:'You are building an S-Rank body. Stay consistent today.'},
+  {t:'Evening Check',b:'Workout done? Protein meal? Stretching? Stay on track, Hunter.'},
+  {t:'Night Reminder',b:'Evening quests remaining. Finish strong before sleep, Emir.'},
+];
+
+function getNextNotifTime(){
+  const now=new Date();
+  const nowMins=now.getHours()*60+now.getMinutes();
+  // Find next scheduled time today
+  for(const t of NOTIF_TIMES){
+    const tMins=t.h*60+t.m;
+    if(tMins>nowMins){
+      const next=new Date();
+      next.setHours(t.h,t.m,0,0);
+      return next;
+    }
+  }
+  // All times passed — next is first time tomorrow
+  const tomorrow=new Date();
+  tomorrow.setDate(tomorrow.getDate()+1);
+  tomorrow.setHours(NOTIF_TIMES[0].h,NOTIF_TIMES[0].m,0,0);
+  return tomorrow;
+}
+
+function scheduleNotif(){
+  if(!S.notifGranted||!('Notification' in window)||Notification.permission!=='granted')return;
+  clearTimeout(window._nt);
+  const next=getNextNotifTime();
+  const delay=next.getTime()-Date.now();
+  window._nt=setTimeout(()=>{
+    const msg=MSGS[Math.floor(Math.random()*MSGS.length)];
+    const done=S.quests.filter(q=>q.done).length,tot=S.quests.length;
+    const body=msg.b+(tot>0?' ['+done+'/'+tot+' done]':'');
+    try{new Notification(msg.t,{body,icon:document.getElementById('apple-icon').href});}catch(e){}
+    scheduleNotif(); // schedule next one
+  },delay);
+}
+
+function reqNotif(){
+  if(!('Notification' in window)){alert('Add to Home Screen first, then enable notifications.');return;}
+  Notification.requestPermission().then(p=>{
+    if(p==='granted'){
+      S.notifGranted=true;save();scheduleNotif();render();
+      new Notification('System Online',{body:'Reminders active every 90 min from 6:45 AM to midnight. Rise and grind, Hunter Emir.',icon:document.getElementById('apple-icon').href});
+    }else{
+      alert('Permission denied. Go to Settings -> Safari -> Notifications to allow, then try again.');
+    }
+  });
+}
+
+if(S.notifGranted&&'Notification' in window&&Notification.permission==='granted')scheduleNotif();
+
+if(window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches){
+  document.getElementById('install-hint').style.display='none';
+}
+
+updateDate();setInterval(updateDate,60000);
+updateHeader();refreshIcon();render();
+</script>
+</body>
+</html>
