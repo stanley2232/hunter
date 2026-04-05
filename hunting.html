@@ -604,6 +604,27 @@ if(window.navigator.standalone===true||window.matchMedia('(display-mode: standal
 
 updateDate();setInterval(updateDate,60000);
 updateHeader();refreshIcon();render();
+
+// ── MIDNIGHT AUTO-RESET ──
+function scheduleMidnightReset(){
+  const now=new Date();
+  const midnight=new Date();
+  midnight.setHours(24,0,0,0);
+  const delay=midnight.getTime()-now.getTime();
+  setTimeout(()=>{
+    const done=S.quests.filter(q=>q.done).length;
+    const tot=S.quests.length;
+    if(tot>0&&done/tot>=0.8)S.streak=(S.streak||0)+1;
+    else if(tot>0)S.streak=0;
+    S.weekData[todayIdx()]=tot>0?Math.round((done/tot)*100):0;
+    S.quests=S.quests.map(q=>({...q,done:false}));
+    S.meals=S.meals.map(m=>({...m,eaten:false}));
+    S.lastDate=todayStr();
+    save();updateHeader();updateDate();render();
+    scheduleMidnightReset();
+  },delay);
+}
+scheduleMidnightReset();
 </script>
 </body>
 </html>
